@@ -132,7 +132,9 @@ a {
   text-decoration: none;
 }
 
-.focus-outline:focus-visible {
+.focus-outline:focus-visible,
+.button-primary:focus-visible,
+.button-secondary:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
   border-radius: 0.85rem;

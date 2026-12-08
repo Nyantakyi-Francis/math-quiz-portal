@@ -8,6 +8,7 @@ import { getSafeDataError } from "@/lib/errors/user-facing";
 type ModulePageSnapshot = {
   isConfigured: boolean;
   userEmail: string | null;
+  learnerId?: string;
   role: string;
   profileName: string | null;
   module: LearnerQuizModule | null;
@@ -82,6 +83,7 @@ export async function getModulePageSnapshot(slug: string): Promise<ModulePageSna
       return {
         isConfigured: true,
         userEmail: user.email ?? null,
+        learnerId: user.id,
         role,
         profileName,
         module: null,
@@ -93,6 +95,7 @@ export async function getModulePageSnapshot(slug: string): Promise<ModulePageSna
       return {
         isConfigured: true,
         userEmail: user.email ?? null,
+        learnerId: user.id,
         role,
         profileName,
         module: null,
@@ -110,6 +113,7 @@ export async function getModulePageSnapshot(slug: string): Promise<ModulePageSna
       return {
         isConfigured: true,
         userEmail: user.email ?? null,
+        learnerId: user.id,
         role,
         profileName,
         module: null,
@@ -121,6 +125,7 @@ export async function getModulePageSnapshot(slug: string): Promise<ModulePageSna
       return {
         isConfigured: true,
         userEmail: user.email ?? null,
+        learnerId: user.id,
         role,
         profileName,
         module: {
@@ -157,6 +162,7 @@ export async function getModulePageSnapshot(slug: string): Promise<ModulePageSna
       return {
         isConfigured: true,
         userEmail: user.email ?? null,
+        learnerId: user.id,
         role,
         profileName,
         module: null,
@@ -168,6 +174,7 @@ export async function getModulePageSnapshot(slug: string): Promise<ModulePageSna
       return {
         isConfigured: true,
         userEmail: user.email ?? null,
+        learnerId: user.id,
         role,
         profileName,
         module: null,
@@ -204,6 +211,7 @@ export async function getModulePageSnapshot(slug: string): Promise<ModulePageSna
     return {
       isConfigured: true,
       userEmail: user.email ?? null,
+        learnerId: user.id,
       role,
       profileName,
       module: {
@@ -221,6 +229,7 @@ export async function getModulePageSnapshot(slug: string): Promise<ModulePageSna
     return {
       isConfigured: true,
       userEmail: user.email ?? null,
+        learnerId: user.id,
       role,
       profileName,
       module: null,

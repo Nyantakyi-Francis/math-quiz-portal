@@ -588,6 +588,7 @@ export async function getDashboardSnapshot() {
           .from("attempts")
           .select("id, score_percent, created_at, modules(title, slug)")
           .eq("learner_id", user.id)
+          .is("assignment_id", null)
           .order("created_at", { ascending: false })
           .limit(200);
 
@@ -728,6 +729,7 @@ export async function getProgressSnapshot() {
           .from("attempts")
           .select("id, score_percent, created_at, modules(title, slug)")
           .eq("learner_id", user.id)
+          .is("assignment_id", null)
           .order("created_at", { ascending: false })
           .limit(500);
 

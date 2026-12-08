@@ -1,0 +1,129 @@
+MATH QUIZ PORTAL: ENGINEERING AND EVALUATION GUIDE
+Change set: classroom and recoverable-quiz workflows, 7 December 2026
+
+Audience
+The question bank targets Elective Mathematics practice. Teaching experience at
+another school level does not establish classroom use or evaluation of this bank.
+
+Architecture
+Next.js server pages load session-scoped data with the Supabase anon client and
+authenticated cookies. RLS protects classes, memberships, assignments, sessions,
+reviews and reports. No teacher page uses the service-role client. Teachers are
+promoted by administrators, create their own classes, and share rotatable codes.
+Learners join with a code. Teachers see only assigned work in classes they own;
+they do not gain access to a learner's unrelated practice or account details.
+
+Scoring and recovery
+The server records the session before answers can be entered. Duplicate raw
+question/option text is omitted from the rendered client payload. Drafts are kept
+locally under account/module/assignment keys, expire after seven days, and need
+an explicit restore action. The portal Sign out control removes all quiz drafts
+from the browser. Browser storage is not encrypted; shared-device users should
+sign out. Storage failures are reported, with the current in-memory quiz usable.
+
+Submission locks answers for retry and passes a session ID. finish_quiz obtains
+a per-learner transactional advisory lock, checks ownership, module availability,
+assignment membership and attempt limit, and returns an already-created attempt
+for a retry. Scoring, question/choice/explanation snapshots and a score message
+commit in one transaction. Optional score email is claimed at most once after
+the response, using the existing email configuration. Delivery is best effort;
+a crash after claiming can lose the email, but cannot lose the score or send
+a second score email on a retry. Other messaging email remains separate.
+
+A content fingerprint detects bank changes during an attempt. Learners must
+discard stale drafts and start again. New historical reviews retain the question,
+stimulus, options, skill, objective, explanation and content version at submission.
+The importer refuses destructive replacement of modules with recorded attempts;
+a database trigger also prevents deleting questions with recorded answers.
+
+Assignments
+Practice remains freely repeatable. Assignments have an attempt limit (1-10) and
+either immediate or teacher-released answer feedback. Scores remain visible on
+submission in both cases. RLS hides detailed answers and explanations until
+release. The same bank is available in practice, so these are classroom assignments,
+not secure examinations. Reports exclude unrelated practice.
+
+Recommendations and reporting
+Practice recommendations use up to three recent practice scores per module and
+a 70% rule. They are not trained predictions or validated mastery assessments.
+Practice progress uses the best recorded practice score. Teacher reports use at
+most the latest 1,000 assigned attempts and explain that repeated submissions
+are counted separately. Question versions are separated in question summaries.
+Skill summaries use authored metadata; untagged historical questions are labelled
+Unclassified. New imports use optional question.skill and question.objective;
+without a skill, the module title is a broad topic tag, not a fine-grained diagnosis.
+
+Session records and limits
+The server stores observed start, last-seen and explicit status transitions.
+Page exit sends a best-effort interrupted signal; delivery is not guaranteed.
+Abandoned means explicitly discarded. Do not infer that all stale sessions were
+abandoned. Elapsed session time includes interruptions and is not active work time.
+Legacy started_at timestamps were created at submission and must not be treated
+as measured quiz durations. No question-response-time tracking was added.
+
+Reviewer demonstration
+/demo is public, uses only three authored synthetic questions and fixed sample
+class reports, and has no production database access. Teacher controls simulate
+assignment and release; learner answers are scored through stateless demo routes.
+Its score records are not evidence of real participation or learning outcomes.
+Demo requests can be retried, but have no persistent score records to duplicate.
+
+Local verification
+npm run check
+npm run build
+Database integration tests use embedded PostgreSQL through PGlite, with separate
+identities and real RLS policies. They are not verification of a hosted deployment.
+Record the Git commit/version, software versions, date, environment and commands
+whenever recording a measurement. Do not claim that a local migration test means
+the live Supabase database has been upgraded.
+
+Usability evaluation protocol (not yet conducted)
+Arrange appropriate participant permissions before recruitment. Define whether
+the work is product feedback or a study requiring institutional ethics review.
+Use synthetic records initially. Ask representative teachers to create a class,
+share a code, assign work, find an unanswered question and release feedback.
+Ask learners to join, begin a quiz, refresh and restore, recover after a dropped
+connection, submit and interpret available feedback. Record task completion,
+time, errors and participant explanations without unnecessary identifiers.
+Log each issue, the change made and the outcome of a follow-up check. Keep this
+evidence separate from claims about mathematics achievement.
+
+Remaining human evidence
+Real participant evaluation, screenshots of approved real-class workflows, and
+a narrated walkthrough require their own records. Synthetic demo screenshots and
+a written walkthrough are saved in docs/SCREENSHOTS_AND_WALKTHROUGH.txt. Do not mark them completed
+merely because code or a demonstration exists. Full offline quiz delivery and
+later synchronisation remain a separate phase.
+
+Local verification record (7 December 2026; final recheck 8 December)
+- Base revision ed92c53 with local working-tree changes; Node v24.14.0, npm 11.9.0.
+- Type checking, lint and all 42 tests across 15 files passed again on 8 December.
+- The ten embedded PostgreSQL tests also passed after bank-locking changes.
+- The final production build passed on 8 December 2026.
+- Real browser: Microsoft Edge, 1440x1000 desktop and 320x800 mobile.
+- Browser plugin not available; direct Playwright handled interactions and
+  the browser accessibility tools supplied structural and accessibility checks.
+- Public /demo flow checked: initial load, explicit restore after refresh,
+  selected-answer persistence, connection loss, locked safe retry, cleared draft
+  after success, three explanation panels, teacher simulation, both themes,
+  no horizontal overflow at 320px and unauthenticated /classes redirect.
+- No page exceptions were captured in that interaction run. Deliberately failed
+  offline requests are expected during the interruption check.
+- Desktop and 320px mobile accessibility scans reported no automatic violations;
+  keyboard traversal reached the named controls without a trap. Contrast remained
+  inconclusive because the existing theme uses translucent gradient surfaces.
+  This is not a claim of full accessibility conformance.
+- Slow-network observation: local production /demo, fresh Edge context, 390x844,
+  cache disabled and service workers blocked, 1.5 Mbps download, 0.75 Mbps upload,
+  150 ms latency. Navigation to network idle took 7,799 ms; 20 completed requests
+  transferred 1,155,076 encoded bytes. No horizontal overflow was detected.
+  This is one local observation, not a hosted benchmark or an improvement claim.
+- Real authenticated classroom pages require the hosted migration and suitable
+  accounts for end-to-end hosted verification. SQL permission tests do not
+  establish that the production database has been upgraded.
+
+Migration status reported on 8 December 2026
+The project owner reports that 20261207_classrooms.sql ran successfully in
+Supabase SQL Editor. This has not been independently verified against the live
+database. Further app and hosted-account testing is deferred at the owner's
+request until after this commit and push.

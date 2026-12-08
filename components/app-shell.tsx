@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MobileNavigation } from "@/components/mobile-navigation";
+import { SignoutButton } from "@/components/signout-button";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -27,7 +28,10 @@ export function AppShell({
           <div className="flex items-center gap-4">
             <div className="logo-mark">NF</div>
             <div>
-              <Link className="focus-outline text-lg font-black tracking-tight text-slate-900" href="/">
+              <Link
+                className="focus-outline text-lg font-black tracking-tight text-slate-900"
+                href="/"
+              >
                 Math Quiz Portal
               </Link>
               <p className="mt-1 text-sm text-slate-500">{description}</p>
@@ -45,6 +49,9 @@ export function AppShell({
               <Link className="button-secondary" href="/modules">
                 Modules
               </Link>
+              <Link className="button-secondary" href="/classes">
+                Classes
+              </Link>
               <Link className="button-secondary" href="/resources">
                 Resources
               </Link>
@@ -56,9 +63,11 @@ export function AppShell({
                   Students
                 </Link>
               ) : null}
-              <Link className="button-secondary" href="/admin">
-                Admin
-              </Link>
+              {role === "admin" ? (
+                <Link className="button-secondary" href="/admin">
+                  Admin
+                </Link>
+              ) : null}
             </div>
             <div className="soft-well rounded-full px-4 py-2 text-slate-700">
               <p>{userEmail ?? "Signed in"}</p>
@@ -67,11 +76,7 @@ export function AppShell({
                 {role}
               </span>
             </div>
-            <form action="/auth/signout" method="post">
-              <button className="button-primary" type="submit">
-                Sign out
-              </button>
-            </form>
+            <SignoutButton />
           </div>
         </div>
       </header>

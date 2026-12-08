@@ -4,50 +4,43 @@ import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Math Quiz Portal",
-  description: "How Math Quiz Portal handles learner account, quiz, resource, and message data."
+  description:
+    "How Math Quiz Portal handles learner account, quiz, resource, and message data.",
 };
 
 const privacySections = [
   {
     title: "1. Data the portal collects",
-    body:
-      "The portal stores the details needed to run learner accounts: name, email address, optional phone number, account role, quiz attempts, scores, selected answers, messages, message read status, and Terms acceptance details."
+    body: "The portal stores the details needed to run learner accounts: name, email address, optional phone number, account role, quiz attempts, scores, selected answers, messages, message read status, and Terms acceptance details.",
   },
   {
     title: "2. Why the data is used",
-    body:
-      "The data is used to let learners sign in, practise mathematics topics, save quiz history, review scores, receive messages, and let authorised admins support learners."
+    body: "The data is used to let learners sign in, practise mathematics topics, save quiz history, review scores, receive messages, and let authorised admins support learners. Class memberships, assignments, quiz session start/status records and question reports support teaching and troubleshooting. These records are not automatically authorised for research.",
   },
   {
     title: "3. Who can see learner data",
-    body:
-      "Learners can see their own profile, attempts, scores, messages, and protected resources. Admin users can see learner profiles, attempts, messages, and progress information needed to manage the portal."
+    body: "Learners can see their own profile, attempts, scores, messages, and protected resources. Teachers can see memberships and assigned work in their own classes, including scores and submitted answers. Admin users can see learner profiles, attempts, messages, and progress information needed to manage the portal.",
   },
   {
     title: "4. Protected resources",
-    body:
-      "PDF resources are served through authenticated app routes. They are for learners and admins with portal accounts and should not be redistributed outside the portal unless the teacher or site administrator allows it."
+    body: "PDF resources are served through authenticated app routes. They are for learners and admins with portal accounts and should not be redistributed outside the portal unless the teacher or site administrator allows it.",
   },
   {
     title: "5. Email notifications",
-    body:
-      "If email notifications are enabled, the portal may send message alerts to learner email addresses. Email delivery may use a third-party email provider configured by the site administrator."
+    body: "If email notifications are enabled, the portal may send message alerts to learner email addresses. Email delivery may use a third-party email provider configured by the site administrator.",
   },
   {
     title: "6. Storage and service providers",
-    body:
-      "The app uses Supabase for authentication and database storage. It may also be hosted on a deployment platform such as Vercel. These providers process data so the portal can run."
+    body: "The app uses Supabase for authentication and database storage. It may also be hosted on a deployment platform such as Vercel. These providers process data so the portal can run. Quiz drafts are stored locally in your browser, separated by account and assignment. They expire after seven days and are cleared by the portal Sign out control. Avoid leaving drafts on shared devices; anyone with access to browser storage could inspect them.",
   },
   {
     title: "7. Retention and deletion",
-    body:
-      "Learner records are kept while the account is active or while they are needed for classroom support. A learner can ask the teacher or site administrator to review, correct, or remove account data where possible."
+    body: "Learner records are kept while the account is active or while they are needed for classroom support. A learner can ask the teacher or site administrator to review, correct, or remove account data where possible.",
   },
   {
     title: "8. Contact",
-    body:
-      "Questions about account data, resource access, or deletion requests should be sent to the teacher or site administrator responsible for the portal."
-  }
+    body: "Questions about account data, resource access, or deletion requests should be sent to the teacher or site administrator responsible for the portal.",
+  },
 ];
 
 export default function PrivacyPage() {
@@ -58,7 +51,9 @@ export default function PrivacyPage() {
           <Link className="flex items-center gap-3 focus-outline" href="/">
             <div className="logo-mark">NF</div>
             <div>
-              <p className="text-sm font-semibold text-slate-900">Math Quiz Portal</p>
+              <p className="text-sm font-semibold text-slate-900">
+                Math Quiz Portal
+              </p>
               <p className="text-xs uppercase tracking-[0.2em] text-slate-500">
                 Privacy Policy
               </p>
@@ -88,17 +83,17 @@ export default function PrivacyPage() {
               </h1>
               <div className="academic-rule mt-5" />
               <p className="mt-5 max-w-lg text-sm leading-7 text-slate-200">
-                This page explains what learner data the portal stores and how it is used inside
-                the learning platform.
+                This page explains what learner data the portal stores and how
+                it is used inside the learning platform.
               </p>
             </div>
 
             <div className="space-y-6 px-6 py-8 sm:px-8">
               <div className="soft-well rounded-lg p-5">
                 <p className="text-sm leading-7 text-slate-700">
-                  This is a practical first draft for the current app. It should be reviewed before
-                  the portal is used with a school, a large class, or learners who need parent or
-                  guardian consent.
+                  This is a practical first draft for the current app. It should
+                  be reviewed before the portal is used with a school, a large
+                  class, or learners who need parent or guardian consent.
                 </p>
               </div>
 
@@ -111,7 +106,9 @@ export default function PrivacyPage() {
                     <h2 className="text-lg font-black tracking-tight text-slate-950">
                       {section.title}
                     </h2>
-                    <p className="mt-2 text-sm leading-7 text-slate-600">{section.body}</p>
+                    <p className="mt-2 text-sm leading-7 text-slate-600">
+                      {section.body}
+                    </p>
                   </article>
                 ))}
               </div>

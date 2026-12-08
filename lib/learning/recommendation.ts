@@ -76,7 +76,7 @@ export function buildLearningRecommendation(
       kind: "reinforce",
       moduleSlug: weakest.module.slug,
       moduleTitle: weakest.module.title,
-      reason: "Strengthen this topic before moving on so later modules have a firmer foundation.",
+      reason: "Strengthen this topic before moving on based on your recent practice scores.",
       evidence: `${weakest.average.toFixed(1)}% average across ${weakest.attemptCount} recent ${
         weakest.attemptCount === 1 ? "attempt" : "attempts"
       }`,
@@ -91,7 +91,7 @@ export function buildLearningRecommendation(
       kind: "advance",
       moduleSlug: nextModule.slug,
       moduleTitle: nextModule.title,
-      reason: "Your attempted topics meet the current mastery target, so this is the next step in sequence.",
+      reason: "Your attempted topics meet the current practice target, so this is the next step in sequence.",
       evidence: `${performance.length} ${performance.length === 1 ? "module" : "modules"} at or above ${masteryThreshold}%`,
       actionLabel: "Continue learning"
     };

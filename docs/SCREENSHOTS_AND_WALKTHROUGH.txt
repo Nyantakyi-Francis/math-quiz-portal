@@ -1,0 +1,37 @@
+MATH QUIZ PORTAL: REVIEWER WALKTHROUGH
+Captured locally on 8 December 2026 from the production build.
+
+These screenshots show the real /demo interface using synthetic records.
+They do not show a real classroom, real participants or measured learning gains.
+
+screenshots/reviewer-demo-learner.png
+  Desktop learner result and answer-review interface (1440x1000 viewport).
+screenshots/reviewer-demo-teacher-mobile.png
+  Simulated teacher assignment/release and follow-up view at 320px width.
+screenshots/reviewer-demo-teacher-night.png
+  The same simulated view in night mode.
+
+Walkthrough
+1. Open /demo. Read the synthetic-data notice and choose Learner view.
+2. Start a quiz and answer one question. Refresh the page.
+3. Choose Start or resume quiz, then Restore my draft. Confirm the answer remains.
+4. Temporarily disconnect the network after the quiz is open. Select another
+   answer and try to submit. The failed submission keeps its answers locked.
+5. Reconnect and choose Retry saved submission. Inspect the result and expand
+   explanations. A successful submission clears the local draft.
+6. Switch to Teacher view, assign the sample module and release sample feedback.
+   These controls change only this synthetic demonstration.
+
+Real classroom workflow after applying the migration
+1. An administrator promotes a normal account to Teacher in the Admin Console.
+2. The teacher creates a class under Classes and privately shares its code.
+3. A learner signs in separately and joins using that code.
+4. The teacher assigns a published module, an attempt limit and a feedback rule.
+5. The learner opens the assignment from Classes and completes it.
+6. The teacher inspects submitted attempts and summaries in that class, and
+   releases held feedback when appropriate. The learner opens the saved review.
+7. An administrator reviews question reports and authors checked skill/objective
+   tags. Old snapshots retain the tags and content recorded at submission.
+
+The live Supabase migration, real-account hosted checks and participant usability
+evaluation are separate from this public demo and local screenshot evidence.

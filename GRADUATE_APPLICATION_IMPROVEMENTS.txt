@@ -1,0 +1,103 @@
+MATH QUIZ PORTAL: PROPOSED IMPROVEMENTS
+Prepared: 7 December 2026
+
+Purpose
+Strengthen the portal as evidence of software engineering, teaching judgement
+and the ability to evaluate educational software for funded US graduate study.
+Status updated during implementation on 8 December 2026. Checked items below
+are implemented locally; deployment and real participant evidence are separate.
+This file does not authorise deployment or collection of research data.
+
+1. Teacher accounts and class workflows - first priority
+   [x] Separate the teacher role from system administration.
+   [x] Let teachers create classes and invite learners.
+   [x] Let teachers assign selected modules to their classes.
+   [x] Restrict teachers to the classes and learner records they manage.
+
+2. Teacher reports that support instructional decisions
+   [x] Show class performance by module and skill.
+   [x] Show unanswered questions and common wrong answers.
+   [x] Allow inspection of the attempts behind each summary.
+   [x] Identify records needing teacher follow-up without diagnosing learners.
+   [x] Explain calculations, thresholds and the limits of each report.
+
+3. Reliable use with weak or interrupted internet - first priority
+   [x] Save draft answers and restore them after refresh or interruption.
+   [x] Keep drafts separate for each learner and attempt on shared devices.
+   [x] Show connection, saving and submission status clearly.
+   [x] Allow safe submission retries without creating duplicate attempts.
+   [x] Reduce unnecessary transfers and keep learning pages small.
+   [ ] Treat full offline quizzes and later synchronisation as a separate phase.
+       A PWA fallback page alone does not establish offline assessment support.
+
+4. Separate practice and assigned assessment
+   [x] Give practice and assignments explicit modes and rules.
+   [x] Let teachers set attempt limits and feedback-release rules for assignments.
+   [x] Preserve explanations and retries where appropriate for practice.
+   [x] Label reports so practice scores and assigned assessment scores are clear.
+
+5. Question organisation and historical accuracy
+   [~] Tag questions by mathematical skill and curriculum objective.
+       Metadata and admin editor implemented; checked labels still need authoring.
+   [x] Record question versions and preserve the content used in past attempts.
+   [x] Add a way to report incorrect questions, options or explanations.
+   [x] Record relevant scoring and feedback-rule versions.
+   [x] State the intended learner level clearly, including Elective Mathematics.
+
+6. Accurate attempt records and transparent recommendations
+   [x] Record the actual start of an attempt if reporting duration.
+       Currently, the submission function creates the attempt at submission;
+       the existing started_at field does not prove when practice began.
+   [x] Distinguish completed, interrupted and abandoned attempts where supported.
+   [x] Describe current recommendations as rules based on scores, not trained AI.
+   [x] Explain the 70 percent threshold and avoid unsupported mastery claims.
+   [x] Add behavioural tracking only for a defined purpose with appropriate
+       privacy controls and permissions.
+
+7. Easy access for reviewers
+   [x] Provide an isolated demonstration using clearly labelled synthetic data.
+   [x] Include learner and teacher views and a short guided walkthrough.
+   [x] Make demonstration access simple without exposing real learner records.
+
+8. Engineering documentation and case-study evidence
+   [x] Document the architecture, trusted scoring flow and access model.
+   [x] Explain key decisions, alternatives considered and current limitations.
+   [x] Keep current screenshots and a short product walkthrough.
+       See docs/SCREENSHOTS_AND_WALKTHROUGH.txt (synthetic reviewer demo).
+   [x] Record the version used for each evaluation and measurement.
+   [x] Provide concise, reproducible setup and demonstration instructions.
+
+9. Testing and evaluation
+   [x] Verify teacher permissions and separation between classes.
+   [x] Verify refresh recovery, connection loss, safe retries and shared-device
+       draft handling.
+   [x] Check desktop and narrow mobile layouts, keyboard use, readable maths,
+       accessible feedback and relevant colour contrast.
+   [x] Measure loading and transfer sizes under a stated slow-network setup.
+   [ ] Run a documented usability evaluation with appropriate participants and
+       permissions: assigning a quiz, recovering work and interpreting reports.
+   [ ] Record task completion, errors, feedback and resulting changes.
+   [x] Keep usability findings separate from claims about learning achievement.
+
+Recommended order
+Teacher/class workflows -> reports -> interrupted-session recovery -> assessment
+rules and content versioning -> reviewer demonstration -> documented evaluation.
+
+Defer until the core workflows are dependable
+AI chatbot, additional prediction algorithms and major question-bank expansion.
+Prioritise useful, evaluated behaviour over the number of features.
+
+Implementation notes
+- Apply supabase/20261207_classrooms.sql before releasing this application.
+- Authoring controls for skill/objective tags are available in the Admin Console.
+  Historical questions remain Unclassified until checked labels are authored.
+- New snapshots preserve content at submission; legacy reviews are not invented.
+- Session interruption is best-effort. Abandoned means explicitly discarded.
+- /demo uses synthetic data; teacher interactions are simulations.
+- Automated tests are not a participant usability study.
+- One local slow-network observation is recorded in ENGINEERING_AND_EVALUATION.txt.
+- See ENGINEERING_AND_EVALUATION.txt and README.md for setup and limits.
+
+Live setup status (8 December 2026)
+- Owner reports the classroom migration ran successfully in Supabase.
+- Live database verification and further app testing remain pending.

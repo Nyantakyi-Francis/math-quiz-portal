@@ -51,6 +51,9 @@ The current product contains 19 quiz modules and 790 authored questions with exp
 
    - Run `supabase/schema.sql`
    - Run `supabase/seed.sql`
+   - Run `supabase/20261207_classrooms.sql` once, after the base schema.
+     Existing installations apply this migration without rerunning the base schema.
+     The new application requires this migration before release.
 
 5. Import quiz modules:
 
@@ -97,6 +100,30 @@ activity; re-enable the workflow if that happens. Check failed-run notifications
 ## Admin account
 
 After creating the first account, set that account's `profiles.role` to `admin` in Supabase. Once one admin exists, the Admin Console can promote or demote other users through the role-management controls.
+
+Administrators can also promote a user to `teacher`. Teachers use **Classes** to
+create a class, share its invitation code and assign published modules. Learners
+join from **Classes**. Teachers can inspect their own class's assigned work and
+release held answer feedback. Scores are always visible after submission.
+Invitations enrol learners; they are not research consent.
+
+## Reviewer demo and classroom upgrade
+
+Open `/demo` for an account-free walkthrough using synthetic questions and
+sample teacher reports. It does not access the production database.
+
+Quizzes now start a server session, save browser drafts by account and assignment,
+and reuse the session ID for safe submission retries. The portal Sign out control
+clears local drafts. A network connection is required to start and submit; this
+is not full offline quiz delivery. New attempts retain answer-review snapshots.
+Reviewer screenshots and a guided walkthrough are in `docs/SCREENSHOTS_AND_WALKTHROUGH.txt`.
+Question reports are available in the Admin Console. The importer blocks
+`--replace` for modules with recorded attempts to protect historical answers.
+
+Practice progress and rule-based recommendations exclude assigned work; see
+Classes for assignment history. The 70% threshold is a reporting rule, not a
+validated mastery measure. See `ENGINEERING_AND_EVALUATION.txt` for architecture,
+limits, content metadata, and a usability protocol awaiting participant evaluation.
 
 Do not commit `.env.local` or service-role credentials. `.env.example` is the only environment file intended for source control.
 

@@ -36,6 +36,7 @@ async function DashboardContent() {
           </section>
         ) : null}
 
+        <p className="panel p-5 text-sm">Recommendations use a rule based on up to three recent practice scores per module and a 70% target. They are not AI predictions or a validated measure of mastery. Assigned work is available under Classes.</p>
         {snapshot.warning ? (
           <SetupBanner message={snapshot.warning} title="Information unavailable" />
         ) : null}

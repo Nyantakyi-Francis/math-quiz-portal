@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
-import { QuizRunner } from "@/components/quiz-runner";
+import { QuizSession } from "@/components/quiz-session";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isUuid } from "@/lib/http/validation";
 import { SetupBanner } from "@/components/setup-banner";
 import { getModuleBySlug } from "@/lib/data/modules";
 import { draftModuleMessage, isDraftModule } from "@/lib/data/module-status";
@@ -10,6 +12,7 @@ import { getModulePageSnapshot } from "@/lib/quiz/data";
 import type { QuizTableStimulus, RenderedQuizTableStimulus } from "@/lib/quiz/types";
 
 type ModulePageProps = {
+  searchParams: Promise<{ assignment?: string }>;
   params: Promise<{
     slug: string;
   }>;
@@ -25,7 +28,7 @@ function renderTableStimulus(stimulus: QuizTableStimulus): RenderedQuizTableStim
   };
 }
 
-export default async function ModulePage({ params }: ModulePageProps) {
+export default async function ModulePage({ params, searchParams }: ModulePageProps) {
   const { slug } = await params;
   const legacyModule = getModuleBySlug(slug);
 
@@ -36,9 +39,26 @@ export default async function ModulePage({ params }: ModulePageProps) {
   const snapshot = await getModulePageSnapshot(slug);
   const quizModule = snapshot.module;
   const isComingSoon = isDraftModule(slug);
+  const { assignment: assignmentId } = await searchParams;
+  let feedbackLabel = "Answers and explanations are available after submission.";
+  if (assignmentId) {
+    if (!isUuid(assignmentId)) notFound();
+    const db = await createSupabaseServerClient();
+    const result = await db
+      ?.from("assignments")
+      .select("module_id,feedback_policy,released_at")
+      .eq("id", assignmentId)
+      .maybeSingle();
+    if (!result?.data || result.data.module_id !== quizModule?.id) notFound();
+    feedbackLabel =
+      result.data.feedback_policy === "teacher_release" && !result.data.released_at
+        ? "Your score is shown after submission. Answers and explanations wait for teacher release."
+        : feedbackLabel;
+  }
   const renderedQuestions =
     quizModule?.questions.map((question) => ({
-      ...question,
+      id: question.id,
+      orderIndex: question.orderIndex,
       renderedPrompt: renderMathText(question.prompt),
       stimulus: question.stimulus
         ? question.stimulus.type === "diagram" || question.stimulus.type === "image"
@@ -46,7 +66,8 @@ export default async function ModulePage({ params }: ModulePageProps) {
           : renderTableStimulus(question.stimulus)
         : null,
       options: question.options.map((option) => ({
-        ...option,
+        id: option.id,
+        orderIndex: option.orderIndex,
         renderedText: renderMathText(option.text)
       }))
     })) ?? [];
@@ -59,9 +80,7 @@ export default async function ModulePage({ params }: ModulePageProps) {
       userEmail={snapshot.userEmail}
     >
       <div className="space-y-8">
-        {snapshot.warning ? (
-          <SetupBanner message={snapshot.warning} title="Module setup" />
-        ) : null}
+        {snapshot.warning ? <SetupBanner message={snapshot.warning} title="Module setup" /> : null}
 
         <section className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="panel-soft p-6">
@@ -83,7 +102,9 @@ export default async function ModulePage({ params }: ModulePageProps) {
               </div>
               <div className="neo-stat rounded-[1.5rem] p-5">
                 <p className="text-sm text-slate-500">Questions</p>
-                <p className="mt-2 text-lg font-bold text-slate-900">{legacyModule.questionCount}</p>
+                <p className="mt-2 text-lg font-bold text-slate-900">
+                  {legacyModule.questionCount}
+                </p>
               </div>
               <div className="neo-stat rounded-[1.5rem] p-5">
                 <p className="text-sm text-slate-500">Estimated time</p>
@@ -108,8 +129,7 @@ export default async function ModulePage({ params }: ModulePageProps) {
                 </>
               ) : quizModule?.questions.length ? (
                 <>
-
-                  <p>Your score and answer explanations will be shown after you submit the quiz.</p>
+                  <p>{feedbackLabel}</p>
                 </>
               ) : (
                 <>
@@ -139,13 +159,15 @@ export default async function ModulePage({ params }: ModulePageProps) {
                 the repository, but learners will not attempt it until the diagrams, questions,
                 answer keys, and explanations have been checked together.
               </p>
-              <p>
-                Use the matching resource from the Resources page for now.
-              </p>
+              <p>Use the matching resource from the Resources page for now.</p>
             </div>
           </section>
         ) : quizModule?.questions.length ? (
-          <QuizRunner
+          <QuizSession
+            key={`${snapshot.learnerId}:${assignmentId ?? "practice"}:${quizModule.slug}`}
+            learnerId={snapshot.learnerId!}
+            assignmentId={assignmentId ?? null}
+            feedbackLabel={feedbackLabel}
             moduleSlug={quizModule.slug}
             moduleTitle={quizModule.title}
             questions={renderedQuestions}

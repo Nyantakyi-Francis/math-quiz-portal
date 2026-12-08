@@ -4,6 +4,9 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
 import { updateSession } from "@/lib/supabase/middleware";
 
 const protectedPrefixes = [
+  "/classes",
+  "/attempts",
+  "/progress",
   "/dashboard",
   "/messages",
   "/modules",

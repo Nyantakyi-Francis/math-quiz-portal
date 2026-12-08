@@ -30,6 +30,7 @@ export function validateQuizSubmissionBody(value: unknown): ValidationResult<Sub
   }
 
   const normalizedAnswers: QuizSubmissionAnswer[] = [];
+  const seen = new Set<string>();
 
   for (const answer of answers) {
     if (!answer || typeof answer !== "object") {
@@ -59,6 +60,9 @@ export function validateQuizSubmissionBody(value: unknown): ValidationResult<Sub
         error: "Each selected option must be a valid option id."
       };
     }
+
+    if (seen.has(questionId)) return { ok: false, error: "A question cannot be submitted twice." };
+    seen.add(questionId);
 
     normalizedAnswers.push({
       questionId,

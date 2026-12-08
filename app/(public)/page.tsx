@@ -52,6 +52,7 @@ export default function HomePage() {
               </p>
 
               <div className="mt-8 flex flex-wrap gap-4">
+                <Link className="button-secondary" href="/demo">Try the reviewer demo</Link>
                 <Link className="button-primary" href="/signup">
                   Start with an account
                 </Link>

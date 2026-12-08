@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { SetupBanner } from "@/components/setup-banner";
 import { getAdminSnapshot } from "@/lib/db/portal";
@@ -25,6 +26,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       userPhone={snapshot.userPhone}
     >
       <div className="space-y-8">
+        {snapshot.authorized ? <Link className="button-secondary" href="/admin/question-reports">Review question reports</Link> : null}
+        {snapshot.authorized ? <Link className="button-secondary" href="/admin/question-tags">Edit skill and curriculum tags</Link> : null}
         {snapshot.warning ? (
           <SetupBanner message={snapshot.warning} title="Admin access" />
         ) : null}
@@ -168,6 +171,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                             name="role"
                           >
                             <option value="learner">Learner</option>
+                            <option value="teacher">Teacher</option>
                             <option value="admin">Admin</option>
                           </select>
                           <button className="button-secondary px-3 py-2 text-xs" type="submit">

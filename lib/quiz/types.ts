@@ -92,12 +92,11 @@ export type RenderedQuizStimulus =
   | RenderedQuizDiagramStimulus
   | RenderedQuizImageStimulus;
 
-export type RenderedLearnerQuizOption = LearnerQuizOption & {
+export type RenderedLearnerQuizOption = Omit<LearnerQuizOption, "text"> & {
   renderedText: RenderedMathText;
 };
 
 export type RenderedLearnerQuizQuestion = Omit<LearnerQuizQuestion, "prompt" | "stimulus" | "options"> & {
-  prompt: string;
   renderedPrompt: RenderedMathText;
   stimulus: RenderedQuizStimulus | null;
   options: RenderedLearnerQuizOption[];
@@ -146,6 +145,8 @@ export type QuizAnswerReview = {
 };
 
 export type QuizSubmissionResult = {
+  feedbackReleased?: boolean;
+  mode?: 'practice' | 'assignment';
   attemptId: string;
   scoreRaw: number;
   scoreTotal: number;

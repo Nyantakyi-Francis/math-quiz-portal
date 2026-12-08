@@ -42,7 +42,7 @@ export function MobileNavigation({ role }: MobileNavigationProps) {
         { href: "/dashboard", label: "Home", icon: "dashboard" },
         { href: "/progress", label: "Progress", icon: "progress" },
         { href: "/modules", label: "Modules", icon: "modules" },
-        { href: "/resources", label: "Resources", icon: "resources" },
+        { href: "/classes", label: "Classes", icon: "modules" },
         { href: "/messages", label: "Messages", icon: "messages" }
       ];
 

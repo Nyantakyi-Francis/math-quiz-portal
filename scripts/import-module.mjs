@@ -123,6 +123,9 @@ async function importModule(slug, options = {}) {
   }
 
   if ((existingCount ?? 0) > 0 && replaceExisting) {
+    const {count: attemptCount,error: attemptCountError}=await supabase.from('attempts').select('id',{count:'exact',head:true}).eq('module_id',moduleRow.id);
+    if(attemptCountError) throw new Error(attemptCountError.message);
+    if(attemptCount) throw new Error('Replacement blocked: this module has historical attempts. Preserve existing question IDs and use reviewed content edits instead.');
     const { error: deleteError } = await supabase
       .from("questions")
       .delete()
@@ -181,6 +184,7 @@ async function importModule(slug, options = {}) {
       .insert({
         module_id: moduleRow.id,
         prompt: question.q,
+        metadata: { skill: question.skill ?? quizData.title ?? moduleRow.title, objective: question.objective ?? null },
         order_index: index + 1,
         stimulus_id: question.stimulusId ? stimulusIdByKey.get(question.stimulusId) : null
       })

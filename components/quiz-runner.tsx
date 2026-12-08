@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { QuestionReport } from "@/components/question-report";
+import type { QuizDraft } from "@/lib/quiz/drafts";
 import { RenderedMathText } from "@/components/rendered-math-text";
 import { QuizStimulus } from "@/components/quiz-stimulus";
 import type {
@@ -11,6 +13,13 @@ import type {
 } from "@/lib/quiz/types";
 
 type QuizRunnerProps = {
+  demo?: boolean;
+  sessionId: string;
+  initialDraft: QuizDraft;
+  onDraftChange: (draft: QuizDraft) => void;
+  onComplete: () => void;
+  onReset: () => void;
+  feedbackLabel: string;
   moduleSlug: string;
   moduleTitle: string;
   questions: RenderedLearnerQuizQuestion[];
@@ -32,9 +41,21 @@ function shuffleOptions(questions: RenderedLearnerQuizQuestion[]) {
   });
 }
 
-export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerProps) {
+export function QuizRunner({
+  moduleSlug,
+  moduleTitle,
+  questions,
+  sessionId,
+  initialDraft,
+  onDraftChange,
+  onComplete,
+  onReset,
+  feedbackLabel,
+  demo = false
+}: QuizRunnerProps) {
   const [displayQuestions, setDisplayQuestions] = useState(() => shuffleOptions(questions));
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Record<string, string>>(initialDraft.answers);
+  const [locked, setLocked] = useState(initialDraft.locked);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<QuizSubmissionResult | null>(null);
@@ -46,14 +67,14 @@ export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerPro
     result && result.breakdown.every((item) => expandedExplanations.has(item.questionId))
   );
 
-  function handleSelect(questionId: string, optionId: string) {
-    setAnswers((current) => ({
-      ...current,
-      [questionId]: optionId
-    }));
+  function handleSelect(questionId: string, optionId: string, updatedAt: number) {
+    const next = { ...answers, [questionId]: optionId };
+    setAnswers(next);
+    onDraftChange({ ...initialDraft, answers: next, updatedAt, locked: false });
   }
 
   function handleReset() {
+    onReset();
     setAnswers({});
     setResult(null);
     setError(null);
@@ -76,14 +97,22 @@ export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerPro
     }
 
     setIsSubmitting(true);
+    setLocked(true);
+    onDraftChange({
+      ...initialDraft,
+      answers,
+      updatedAt: Date.now(),
+      locked: true
+    });
 
     try {
-      const response = await fetch(`/api/modules/${moduleSlug}/submit`, {
+      const response = await fetch(`${demo ? "/api/demo" : "/api"}/modules/${moduleSlug}/submit`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
+          sessionId,
           answers: payload
         })
       });
@@ -97,7 +126,14 @@ export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerPro
         return;
       }
 
-      setResult(data as QuizSubmissionResult);
+      const savedResult = data as QuizSubmissionResult;
+      setResult(savedResult);
+      if (savedResult.breakdown.length) {
+        setAnswers(Object.fromEntries(savedResult.breakdown.flatMap(answer =>
+          answer.selectedOptionId ? [[answer.questionId, answer.selectedOptionId]] : []
+        )));
+      }
+      onComplete();
       setExpandedExplanations(new Set());
     } catch {
       setError("Unable to reach the server. Please try again.");
@@ -112,9 +148,7 @@ export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerPro
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-lg font-bold text-slate-950">{moduleTitle}</p>
-            <p className="mt-1 text-sm text-slate-500">
-              Answer each question, then submit the quiz to see your score and explanations.
-            </p>
+            <p className="mt-1 text-sm text-slate-500">{feedbackLabel}</p>
           </div>
           <div className="soft-well rounded-full px-4 py-2 text-sm font-semibold text-[var(--brand-deep)]">
             {answeredCount}/{displayQuestions.length} answered
@@ -131,31 +165,43 @@ export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerPro
                 <p className="mt-2 text-3xl font-black text-emerald-900">
                   {result.scoreRaw}/{result.scoreTotal} ({result.scorePercent.toFixed(1)}%)
                 </p>
-                <p className="mt-2 text-sm text-emerald-800">
-                  {result.messageSubject}. Your dashboard and message center have been updated.
-                </p>
+                <p className="mt-2 text-sm text-emerald-800">{result.messageSubject}</p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <button
-                  aria-expanded={allExplanationsExpanded}
+                {result.breakdown.length ? (
+                  <button
+                    aria-expanded={allExplanationsExpanded}
+                    className="button-secondary"
+                    onClick={() =>
+                      setExpandedExplanations(
+                        allExplanationsExpanded
+                          ? new Set()
+                          : new Set(result.breakdown.map((item) => item.questionId))
+                      )
+                    }
+                    type="button"
+                  >
+                    {allExplanationsExpanded
+                      ? "Collapse all explanations"
+                      : "Expand all explanations"}
+                  </button>
+                ) : null}
+                <Link
                   className="button-secondary"
-                  onClick={() =>
-                    setExpandedExplanations(
-                      allExplanationsExpanded
-                        ? new Set()
-                        : new Set(result.breakdown.map((item) => item.questionId))
-                    )
-                  }
-                  type="button"
+                  href={demo ? "/demo" : `/attempts/${result.attemptId}`}
                 >
-                  {allExplanationsExpanded ? "Collapse all explanations" : "Expand all explanations"}
-                </button>
-                <Link className="button-secondary" href="/dashboard">
-                  View dashboard
+                  {demo ? "Demo overview" : "Saved attempt"}
                 </Link>
-                <Link className="button-secondary" href="/messages">
-                  Open inbox
-                </Link>
+                {!demo ? (
+                  <>
+                    <Link className="button-secondary" href="/dashboard">
+                      View dashboard
+                    </Link>
+                    <Link className="button-secondary" href="/messages">
+                      Open inbox
+                    </Link>
+                  </>
+                ) : null}
                 <button className="button-primary" onClick={handleReset} type="button">
                   Retake module
                 </button>
@@ -195,7 +241,9 @@ export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerPro
                 <div className="flex-1">
                   {question.stimulus ? <QuizStimulus stimulus={question.stimulus} /> : null}
 
-                  <p className={`${question.stimulus ? "mt-5" : ""} text-base font-semibold leading-7 text-slate-900`}>
+                  <p
+                    className={`${question.stimulus ? "mt-5" : ""} text-base font-semibold leading-7 text-slate-900`}
+                  >
                     <RenderedMathText segments={question.renderedPrompt} />
                   </p>
 
@@ -216,9 +264,9 @@ export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerPro
                             <input
                               checked={checked}
                               className="mt-1"
-                              disabled={Boolean(result)}
+                              disabled={Boolean(result) || locked || isSubmitting}
                               name={question.id}
-                              onChange={() => handleSelect(question.id, option.id)}
+                              onChange={() => handleSelect(question.id, option.id, Date.now())}
                               type="radio"
                               value={option.id}
                             />
@@ -236,9 +284,17 @@ export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerPro
                   ) : null}
                   {questionReview?.isCorrect === false ? (
                     <p className="mt-4 text-sm font-semibold text-rose-700">
-                      {questionReview.selectedOptionText
-                        ? <>Incorrect. You selected <RenderedMathText segments={questionReview.renderedSelectedOptionText ?? []} />.</>
-                        : "Unanswered."}
+                      {questionReview.selectedOptionText ? (
+                        <>
+                          Incorrect. You selected{" "}
+                          <RenderedMathText
+                            segments={questionReview.renderedSelectedOptionText ?? []}
+                          />
+                          .
+                        </>
+                      ) : (
+                        "Unanswered."
+                      )}
                     </p>
                   ) : null}
 
@@ -273,7 +329,9 @@ export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerPro
                           role="region"
                         >
                           <p className="font-semibold leading-7 text-slate-900">
-                            <RenderedMathText segments={questionReview.explanation.renderedSummary} />
+                            <RenderedMathText
+                              segments={questionReview.explanation.renderedSummary}
+                            />
                           </p>
                           {questionReview.explanation.steps.length ? (
                             <ol className="mt-3 list-decimal space-y-2 pl-5 leading-7">
@@ -287,19 +345,24 @@ export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerPro
                           {questionReview.explanation.formula ? (
                             <div className="mt-3 rounded-xl bg-white/50 p-3">
                               <span className="font-semibold">Rule or formula: </span>
-                              <RenderedMathText segments={questionReview.explanation.renderedFormula ?? []} />
+                              <RenderedMathText
+                                segments={questionReview.explanation.renderedFormula ?? []}
+                              />
                             </div>
                           ) : null}
                           {questionReview.misconception ? (
                             <p className="mt-3 leading-7 text-amber-900">
                               <span className="font-semibold">Likely mistake: </span>
-                              <RenderedMathText segments={questionReview.renderedMisconception ?? []} />
+                              <RenderedMathText
+                                segments={questionReview.renderedMisconception ?? []}
+                              />
                             </p>
                           ) : null}
                         </div>
                       ) : null}
                     </div>
                   ) : null}
+                  {!demo ? <QuestionReport questionId={question.id} /> : null}
                 </div>
               </div>
             </section>
@@ -311,12 +374,22 @@ export function QuizRunner({ moduleSlug, moduleTitle, questions }: QuizRunnerPro
             <div>
               <p className="text-lg font-bold text-slate-950">Submit attempt</p>
               <p className="mt-1 text-sm text-slate-500">
-                You can review your score and explanations as soon as you finish.
+                {locked && !result
+                  ? "Answers are locked for a safe retry. Retry this submission or discard the draft to begin again."
+                  : feedbackLabel}
               </p>
             </div>
 
-            <button className="button-primary" disabled={isSubmitting} type="submit">
-              {isSubmitting ? "Submitting..." : "Finish and save score"}
+            <button
+              className="button-primary"
+              disabled={isSubmitting || Boolean(result)}
+              type="submit"
+            >
+              {isSubmitting
+                ? "Submitting..."
+                : locked && !result
+                  ? "Retry saved submission"
+                  : "Finish and save score"}
             </button>
           </div>
         </section>

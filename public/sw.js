@@ -1,4 +1,4 @@
-const CACHE_NAME = "math-quiz-portal-pwa-v4";
+const CACHE_NAME = "math-quiz-portal-pwa-v5";
 
 const PRECACHE_URLS = [
   "/",
@@ -17,6 +17,8 @@ const PRECACHE_URLS = [
 ];
 
 const PRIVATE_PATH_PREFIXES = [
+  "/classes",
+  "/attempts",
   "/admin",
   "/api",
   "/dashboard",

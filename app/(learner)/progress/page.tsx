@@ -10,7 +10,7 @@ export default async function ProgressPage() {
 
   return (
     <AppShell
-      description="Track score history, module coverage, and mastery across Elective Mathematics."
+      description="Track practice scores and module coverage. Assigned work is listed under Classes."
       role={snapshot.role}
       title="Progress Analytics"
       userEmail={snapshot.userEmail}
@@ -39,7 +39,7 @@ export default async function ProgressPage() {
             </p>
           </div>
           <div className="neo-stat rounded-[1.75rem] p-6">
-            <p className="text-sm uppercase tracking-[0.16em] text-slate-500">Mastered</p>
+            <p className="text-sm uppercase tracking-[0.16em] text-slate-500">At target</p>
             <p className="mt-3 text-4xl font-black text-slate-950">
               {snapshot.totals.masteredModules}
             </p>
@@ -52,7 +52,7 @@ export default async function ProgressPage() {
               <div>
                 <p className="text-lg font-bold text-slate-950">Module performance</p>
                 <p className="mt-1 text-sm text-slate-500">
-                  Mastery uses the 70% threshold used by recommendations.
+                  The 70% target is a reporting rule, not a validated measure of mastery. Recommendations use the average of up to three recent practice attempts; this page uses your best practice score.
                 </p>
               </div>
               <Link className="button-secondary" href="/modules">
@@ -76,7 +76,7 @@ export default async function ProgressPage() {
                         </p>
                       </div>
                       <span className="message-pill rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em]">
-                        {module.mastered ? "Mastered" : "Building"}
+                        {module.mastered ? "At target" : "Building"}
                       </span>
                     </div>
                     <div className="mt-4 grid gap-3 sm:grid-cols-4">
@@ -124,7 +124,7 @@ export default async function ProgressPage() {
                   <div className="soft-well rounded-[1.35rem] px-4 py-3" key={attempt.id}>
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <p className="font-medium text-slate-900">{attempt.moduleTitle}</p>
+                        <Link className="font-medium text-slate-900 underline" href={`/attempts/${attempt.id}`}>{attempt.moduleTitle} — review attempt</Link>
                         <p className="text-sm text-slate-500">
                           {new Date(attempt.createdAt).toLocaleString()}
                         </p>
